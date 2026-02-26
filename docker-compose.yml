@@ -1,0 +1,32 @@
+x-app-base: &app-base
+  build: .
+  network_mode: "host"
+  volumes:
+    - ./logs:/app/logs
+  environment:
+    - ENV=prod
+  restart: unless-stopped
+
+services:
+  data_sync:
+    <<: *app-base
+    container_name: data_sync_launcher
+    command: ["python", "data_sync_launcher.py"]
+
+  data_repair:
+    <<: *app-base
+    container_name: data_repair_launcher
+    command: ["python", "data_repair_launcher.py"]
+
+  indi_sync:
+    <<: *app-base
+    platform: linux/amd64
+    container_name: indi_sync_launcher
+    network_mode: "bridge"
+    command: ["python", "indi_sync_launcher.py"]
+    ports:
+      - "8082:8082"
+
+volumes:
+  mysql_data:
+  redis_data:
